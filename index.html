@@ -569,7 +569,7 @@ if(l==="en"){r.classList.add("en");r.lang="en";}})();
     };
     var play=function(l){
       if(!VID[l]) return;
-      vbox.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VID[l]+'?autoplay=1&playsinline=1&rel=0&hl='+l+'" title="'+LBL[l]+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      vbox.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VID[l]+'?autoplay=1&playsinline=1&rel=0" title="'+LBL[l]+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
     };
     var setV=function(l,user){
       var was=!!vbox.querySelector("iframe");
