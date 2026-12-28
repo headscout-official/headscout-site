@@ -567,9 +567,34 @@ if(l==="en"){r.classList.add("en");r.lang="en";}})();
       vbox.innerHTML='<button type="button" class="vposter" aria-label="'+LBL[l]+'"><img src="video/capa-'+l+'.jpg" alt="" width="1280" height="720" decoding="async"></button>';
       vbox.firstChild.addEventListener("click",function(){play(vl);});
     };
+    /* player do YouTube pela API: toca ao abrir e começa com a legenda desligada (quem quiser liga no CC) */
+    var ytq=null;
+    var ytApi=function(){
+      if(ytq) return ytq;
+      ytq=new Promise(function(res){
+        if(window.YT&&YT.Player) return res();
+        var prev=window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady=function(){ if(prev) prev(); res(); };
+        var s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+      });
+      return ytq;
+    };
     var play=function(l){
       if(!VID[l]) return;
-      vbox.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VID[l]+'?autoplay=1&playsinline=1&rel=0" title="'+LBL[l]+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      vbox.innerHTML='<div id="hs-yt"></div>';
+      ytApi().then(function(){
+        if(vl!==l) return;
+        var noCC=function(p){ try{p.unloadModule("captions");p.unloadModule("cc");}catch(e){} };
+        new YT.Player("hs-yt",{
+          host:"https://www.youtube-nocookie.com", videoId:VID[l],
+          playerVars:{autoplay:1,playsinline:1,rel:0},
+          events:{
+            onReady:function(ev){ noCC(ev.target); ev.target.playVideo(); },
+            onStateChange:function(ev){ if(ev.data===1&&!ev.target._hsCC){ ev.target._hsCC=1; noCC(ev.target); } }
+          }
+        });
+        var f=vbox.querySelector("iframe"); if(f) f.title=LBL[l];
+      });
     };
     var setV=function(l,user){
       var was=!!vbox.querySelector("iframe");
