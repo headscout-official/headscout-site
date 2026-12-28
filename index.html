@@ -605,7 +605,9 @@ if(l==="en"){r.classList.add("en");r.lang="en";}})();
       if(was&&user) play(l); else poster(l);
     };
     vs.querySelectorAll(".vlangs button").forEach(function(b){b.addEventListener("click",function(){setV(b.dataset.v,true);});});
-    window.hsVideoSiteLang=function(sl){ if(!picked) setV(sl==="pt"?"pt":"en",false); };
+    /* site em PT → vídeo PT; site em EN → vídeo no idioma do navegador se for FR, IT ou ES, senão EN */
+    var navL=((navigator.languages&&navigator.languages[0])||navigator.language||"").slice(0,2).toLowerCase();
+    window.hsVideoSiteLang=function(sl){ if(!picked) setV(sl==="pt"?"pt":(["fr","it","es"].indexOf(navL)>=0?navL:"en"),false); };
     hsVideoSiteLang(root.classList.contains("en")?"en":"pt");
   }
   /* link da bio (#video): reposiciona depois que fontes e imagens carregam, se a pessoa não rolou */
