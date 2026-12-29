@@ -210,6 +210,8 @@ r.setAttribute("data-l",l);r.lang=l==="pt"?"pt-BR":l;})();
   .vbox img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
   .vbox button:hover img{transform:scale(1.015)}
   .vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .vtrack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .video{background:#3f4c38}
   .vt{display:none}
   .video[data-vlang="pt"] .vt-pt,.video[data-vlang="en"] .vt-en,.video[data-vlang="fr"] .vt-fr,.video[data-vlang="it"] .vt-it,.video[data-vlang="es"] .vt-es{display:inline}
 
@@ -493,10 +495,7 @@ r.setAttribute("data-l",l);r.lang=l==="pt"?"pt-BR":l;})();
 
 <!-- VIDEO -->
 <section class="s-moss video" id="video" data-vlang="pt">
-  <svg class="track" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 330 C 420 320, 780 700, 1440 720" fill="none" stroke="#4b5c43" stroke-width="130"/>
-    <path d="M0 330 C 420 320, 780 700, 1440 720" fill="none" stroke="#3f4d38" stroke-width="6" stroke-dasharray="2 26" stroke-linecap="round"/>
-  </svg>
+  <svg class="vtrack" aria-hidden="true"></svg>
   <div class="wrap">
     <div class="vgrid">
       <div class="vtext">
@@ -647,6 +646,31 @@ r.setAttribute("data-l",l);r.lang=l==="pt"?"pt-BR":l;})();
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fix);
     window.addEventListener("load",fix);
   }
+
+  /* faixa da seção de vídeo: continua a faixa diagonal desenhada na capa (mesma inclinação, espessura e pontilhado) */
+  (function(){
+    var sec=document.getElementById("video"); if(!sec) return;
+    var svg=sec.querySelector(".vtrack"), box=sec.querySelector(".vbox"); if(!svg||!box) return;
+    var NS="http://www.w3.org/2000/svg";
+    /* na capa (1920 px de largura): borda de cima da faixa y = 880 - 0,2685·x; espessura 198; pontos no meio, a cada 31 px */
+    var Y0=880, M=-0.2685, TH=198, DOT=9, GAP=31;
+    function draw(){
+      /* posição pela cadeia de offsets (ignora a animação de entrada, que só desloca com transform) */
+      var bx=0, by=0, el=box; while(el&&el!==sec){ bx+=el.offsetLeft; by+=el.offsetTop; el=el.offsetParent; }
+      if(el!==sec||!box.offsetWidth) return;
+      var W=sec.offsetWidth, H=sec.offsetHeight, s=box.offsetWidth/1920;
+      var top=function(X){ return by+(Y0+M*((X-bx)/s))*s; };
+      var t0=top(0), t1=top(W), th=TH*s;
+      svg.setAttribute("viewBox","0 0 "+W+" "+H);
+      var mid0=t0+th/2, mid1=t1+th/2;
+      svg.innerHTML='<path d="M0 '+t0+' L'+W+' '+t1+' L'+W+' '+(t1+th)+' L0 '+(t0+th)+' Z" fill="#45573f"/>'+
+        '<line x1="0" y1="'+mid0+'" x2="'+W+'" y2="'+mid1+'" stroke="#314329" stroke-width="'+(DOT*s)+'" stroke-linecap="round" stroke-dasharray="0 '+(GAP*s)+'"/>';
+    }
+    draw();
+    if("ResizeObserver" in window) new ResizeObserver(draw).observe(sec); else window.addEventListener("resize",draw);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(draw);
+    window.addEventListener("load",draw);
+  })();
 
   var els=document.querySelectorAll(".reveal");
   if("IntersectionObserver" in window){
